@@ -48,6 +48,7 @@ nav #why{width:auto;height:48px;padding:0 20px;font-size:1rem}
 @keyframes flick{to{transform:scale(.85,1.15) rotate(4deg)}}
 .tier{margin:auto;height:56px;border-radius:14px 14px 4px 4px;border-top:14px solid var(--paper);background:var(--rose)}
 .spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;transition:transform 1s ease-out,opacity 1s}
+textarea{width:100%;min-height:120px;font:1rem Nunito,sans-serif;padding:10px;margin-bottom:12px;border:2px solid var(--rose);border-radius:8px}
 </style>
 </head>
 <body>
@@ -105,7 +106,8 @@ photo(1,"Hamara favourite moment 💞"),
 `<h1>Hamara aasmaan 🌌</h1><p>Har taare ko chhuo, ek raaz khulega</p><div class="row">${STARS.map((w,i)=>`<button class="star" onclick="openStar(this,${i})">⭐</button>`).join("")}</div><div class="box" id="wish">...</div>`,
 `<h1>Happy New Year, ${NAME}</h1><div class="box"><p>${LETTER}</p><p><b>${FROM}</b></p></div><div class="row"><button class="alt" onclick="go(11)">2027 shuru karein 🎂</button></div>`,
 `<h1 id="title">Dil se jawab do, 2027 shuru karo</h1><div class="cake" id="cake"><div class="candles"><i class="candle"></i><i class="candle"></i><i class="candle"></i></div><div class="tier" style="width:170px"></div><div class="tier" style="width:240px;background:#c2487a"></div></div><p id="msg">Jawab likho aur bhejo, candle bujh jayegi</p><div class="box" id="quiz">${QUIZ.map((q,i)=>`<p>${q}</p><input id="q${i}" autocomplete="off" aria-label="${q}">`).join("")}</div><p id="err" role="alert"></p><button id="check" onclick="sendAnswers()">Jawab bhejo 💌</button>`,
-`<h1>Ek important baat 💌</h1><div class="box" style="white-space:pre-line;min-height:260px">${IMPORTANT}</div><button onclick="location.reload()">🔁 Restart</button>`];
+`<h1>Ek important baat 💌</h1><div class="box" style="white-space:pre-line;min-height:260px">${IMPORTANT}</div><button onclick="go(13)">Ab tumhari baari ✍️</button>`,
+`<h1>Ab tumhari baari 💌</h1><div class="box"><p>Yahan woh likho jo tum mujhse nahi keh pati</p><textarea id="dil" aria-label="Dil ki baat"></textarea><p>Aur haan, yeh wish kaisa laga?</p><textarea id="kaisa" aria-label="Wish kaisa laga"></textarea></div><p id="err" role="alert"></p><button id="send" onclick="sendDil()">Bhejo 💞</button><button class="alt" onclick="location.reload()">🔁 Restart</button>`a];
 
 function photo(i,t,c=""){return `<h1>${t}</h1><img class="${c}" src="${PHOTOS[i]}" alt="Hamari photo" onerror="this.outerHTML='<div class=big>📸</div>'">`}
 let n=0,r=0;
@@ -119,7 +121,7 @@ function unlock(){if(nums(["dd","mm","yy"].map(k=>$(k).value).join("/"))!==nums(
 function dateType(el,next){el.value=el.value.replace(/\D/g,"");if(next&&el.value.length===2)$(next).focus()}
 let yes=false;
 function showNext(){const ok={2:()=>r>=REASONS.length,5:()=>scratched,6:()=>done.size>=4,7:()=>yes,9:()=>seen.size>=STARS.length}[n];
-$("next").style.visibility=n<pages.length-2&&(!ok||ok())?"visible":"hidden"}
+$("next").style.visibility=n<pages.length-3&&(!ok||ok())?"visible":"hidden"}
 function sayYes(){yes=true;burst();$("ans").textContent="Yayy! Pakka ho gaya ❤️";showNext()}
 function openLetter(i){$("letter").textContent=LETTERS[i][1];burst()}
 const seen=new Set();
@@ -130,7 +132,13 @@ btn.disabled=true;btn.textContent="Bhej rahe hain...";
 try{const res=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:ACCESS_KEY,subject:"New Year wale jawab 💌",message})});
 if(!(await res.json()).success)throw 0;blowOut()}
 catch(e){$("err").textContent="Jawab nahi gaya 🥺 Internet check karke dobara dabao";btn.disabled=false;btn.textContent="Jawab bhejo 💌"}}
-function blowOut(){playSong();$("quiz").remove();$("err").remove();$("check").remove();scrollTo(0,0);if(!$("imp")){const a=document.createElement("button");a.id="imp";a.textContent="💌 Important message";a.onclick=()=>go(12);$("msg").after(a)}$("cake").classList.add("off");$("title").textContent="Happy New Year 2027 🎉";$("msg").textContent="Tumhari wish poori ho, "+NAME+" ❤️";for(let i=0;i<6;i++)setTimeout(burst,i*400)}
+async function sendDil(){const a=$("dil").value.trim(),b=$("kaisa").value.trim(),btn=$("send");
+if(!a&&!b){$("err").textContent="Pehle kuch toh likho 🥺";return}
+btn.disabled=true;btn.textContent="Bhej rahe hain...";
+try{const res=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:ACCESS_KEY,subject:"Dil ki baat 💌",message:`Jo keh nahi pati:\n${a||"-"}\n\nWish kaisa laga:\n${b||"-"}`})});
+if(!(await res.json()).success)throw 0;btn.textContent="Pahunch gaya ❤️";$("err").textContent=""}
+catch(e){$("err").textContent="Nahi gaya 🥺 Internet check karke dobara dabao";btn.disabled=false;btn.textContent="Bhejo 💞"}}
+  function blowOut(){playSong();$("quiz").remove();$("err").remove();$("check").remove();scrollTo(0,0);if(!$("imp")){const a=document.createElement("button");a.id="imp";a.textContent="💌 Important message";a.onclick=()=>go(12);$("msg").after(a)}$("cake").classList.add("off");$("title").textContent="Happy New Year 2027 🎉";$("msg").textContent="Tumhari wish poori ho, "+NAME+" ❤️";for(let i=0;i<6;i++)setTimeout(burst,i*400)}
 let scratched=false;
 function setupScratch(){const c=$("scratch");if(!c)return;if(scratched){c.remove();return}
 const x=c.getContext("2d");x.fillStyle="#ffc247";x.fillRect(0,0,300,375);x.fillStyle="#2a1145";x.font="bold 24px sans-serif";x.textAlign="center";x.fillText("Yahan ghiso 💛",150,190);
